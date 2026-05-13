@@ -1,0 +1,21 @@
+target_genes:
+- FAM117A
+target_genes_mut:
+- TP53_Status
+- EGFR_Status
+- KRAS_Status
+tumor_type: LUAD
+geo_accession: GSE68465
+sc_geo_accession: GSE131907
+paths:
+  data_path: data
+  onco_data_path: onco_data
+  sc_data_path: sc_data
+  output_path: output
+  processed_data_path: processed_data
+  sc_processed_path: processed_data
+sc:
+  random_seed: 42
+  urls:
+    log2tpm: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE131nnn/GSE131907/suppl/GSE131907_Lung_Cancer_normalized_log2TPM_matrix.rds.gz
+    annotation: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE131nnn/GSE131907/suppl/GSE131907_Lung_Cancer_cell_annotation.txt.gz
