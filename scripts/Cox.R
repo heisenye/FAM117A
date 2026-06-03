@@ -17,10 +17,10 @@ draw_forest_plot <- function(data, cfg = list()) {
     size_axis_text = 9,
     size_axis_title = 9,
     size_plot_title = 9,
-    size_point = 3,
+    size_point = 2.7,
     x_limit = c(0.01, 200),
-    hr_pos = 20,
-    p_pos = 120
+    hr_pos = 25,
+    p_pos = 180
   )
   
   cfg <- modifyList(default_cfg, cfg)
@@ -83,8 +83,8 @@ draw_forest_plot <- function(data, cfg = list()) {
     annotate("text", x = cfg$p_pos, y = max(plot_data$y_idx) + 1, label = "P Value", 
       hjust = 0.5, family = cfg$font_family, size = cfg$size_header) +
 
-    scale_x_log10(breaks = c(0.1, 0.2, 0.5, 1, 2, 4, 8), labels = c("0.1", "0.2", "0.5", "1", "2", "4", "8"), limits = cfg$x_limit) +
-    scale_y_continuous(limits = c(0.5, max(plot_data$y_idx) + 1.5)) +
+    scale_x_log10(breaks = c(0.5, 1, 2, 4, 8), labels = c("0.5", "1", "2", "4", "8"), limits = cfg$x_limit) +
+    scale_y_continuous(limits = c(0.5, max(plot_data$y_idx) + 1)) +
     labs(x = "Hazard Ratio (Log Scale)", title = cfg$title) +
     theme_classic() +
     theme(

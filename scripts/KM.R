@@ -30,7 +30,8 @@ draw_km_plot <- function(
 
     size_risk_table = 3,
     size_pval_text = 3,
-    size_censor_dot = 3
+    size_censor_dot = 3,
+    size_curve = 0.8
   )
   update_geom_defaults("text", list(family = "times", size = 3))
 
@@ -96,6 +97,7 @@ draw_km_plot <- function(
   p <- ggsurvplot(
     fit_km,
     data = plot_data,
+    size = cfg$size_curve,
     legend.title = var_name,
     legend.labs = sub("^[^=]*=", "", names(fit_km$strata)),
     title = cfg$title,
@@ -105,7 +107,7 @@ draw_km_plot <- function(
     font.family = "times",
     pval = combined_text,
     pval.size = cfg$size_pval_text,
-    pval.coord = c(max(plot_data$OS.time, na.rm = TRUE) * 0.04, 0.15),
+    pval.coord = c(0, 0.2),
     conf.int = FALSE,
     censor = TRUE,
     censor.size = cfg$size_censor_dot,
@@ -124,10 +126,20 @@ draw_km_plot <- function(
         text = element_text(family = "times", color = "black"),
         axis.title = element_text(size = cfg$size_axis_title),
         axis.text = element_text(size = cfg$size_axis_text),
-        plot.title = element_markdown(hjust = 0.5, size = cfg$size_plot_title),
-        plot.tag = element_markdown(),
+        plot.title = element_markdown(
+          hjust = 0.5,
+          size = cfg$size_plot_title,
+          margin = margin(b = 0, unit = "pt")
+        ),
+        legend.position = "top",
         legend.title = element_markdown(size = cfg$size_legend_title),
-        legend.text = element_text(size = cfg$size_legend_text)
+        legend.text = element_text(size = cfg$size_legend_text),
+
+        legend.margin = margin(t = 0, r = 0, b = 0, l = 0, unit = "pt"),
+        legend.box.margin = margin(t = 0, r = 0, b = 0, l = 0, unit = "pt"),
+        legend.box.spacing = unit(0, "pt"),
+        legend.spacing.y = unit(0, "pt"),
+        plot.tag = element_markdown(),
       )
   )
 

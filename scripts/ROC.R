@@ -98,8 +98,8 @@ df_label <- df_auc |>
   arrange(Model, .by_group = TRUE) |>
   mutate(
     label = paste0(Model, ": AUC=", sprintf("%.2f", AUC)),
-    x = 0.25,
-    y = 0.22 - 0.08 * (row_number() - 1)
+    x = 0.28,
+    y = 0.22 - 0.1 * (row_number() - 1)
   ) |>
   ungroup()
 
@@ -113,13 +113,16 @@ p <- ggplot(df_roc, aes(x = FP, y = TP, color = Model)) +
   ) +
   geom_line(linewidth = cfg$line_width) +
   facet_wrap(~ Time, nrow = 1) +
-  geom_text(
+  ggtext::geom_richtext(
     data = df_label,
     aes(x = x, y = y, label = label, color = Model),
     inherit.aes = FALSE,
     hjust = 0,
-    size = 2.4,
-    family = "times"
+    size = 2.1,
+    family = "times",
+    fill = NA,
+    label.color = NA,
+    label.padding = grid::unit(c(0, 0, 0, 0), "pt")
   ) +
   scale_color_manual(
     values = cfg$color_palette[seq_along(unique(df_roc$Model))]

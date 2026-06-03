@@ -68,8 +68,8 @@ immune_signatures <- list(
   ),
   
   IFNG_response_score = c(
-    "IFNG", "STAT1", "IRF1", "CXCL9", "CXCL10", "CXCL11",
-    "IDO1", "GBP1", "GBP5", "PSMB9"
+    "IFNG", "STAT1", "CCR5", "CXCL9", "CXCL10", "CXCL11",
+    "IDO1", "PRF1", "GZMA", "HLA-DRA"
   ),
   
   Antigen_presentation_score = c(
@@ -234,7 +234,8 @@ df_immune_sig_plot <- df_immune_sig_cor |>
         "Immune checkpoint score"
       ))
     ),
-    FDR_label = format_p_label(FDR)
+    FDR_label = format_p_label(FDR),
+    cor_label = glue("R = {sprintf('%.2f', rho)}, FDR {FDR_label}")
   )
 
 p_immune_signature <- ggplot(
@@ -256,15 +257,11 @@ p_immune_signature <- ggplot(
   geom_text(
     aes(
       x = rho,
-      label = glue("FDR {FDR_label}")
+      label = cor_label
     ),
     hjust = ifelse(df_immune_sig_plot$rho >= 0, -0.15, 1.15),
     size = 2.8,
     family = "times"
-  ) +
-  scale_x_continuous(
-    limits = c(-0.2, 0.8),
-    breaks = seq(-0.2, 0.8, by = 0.2)
   ) +
   scale_fill_gradient2(
     low = "#0072B2",
@@ -278,7 +275,7 @@ p_immune_signature <- ggplot(
     fill = "R"
   ) +
   scale_x_continuous(
-    limits = c(-0.05, 0.5),
+    limits = c(-0.05, 0.55),
     breaks = seq(0, 0.5, by = 0.1)
   ) +
   theme_classic() +
@@ -437,7 +434,7 @@ format_p_plot <- function(p) {
   case_when(
     is.na(p) ~ "P = NA",
     p < 0.001 ~ "P < 0.001",
-    TRUE ~ paste0("P = ", sprintf("%.4f", p))
+    TRUE ~ paste0("P = ", sprintf("%.3f", p))
   )
 }
 df_immune_box_label <- df_immune_long |>
@@ -536,11 +533,14 @@ p_immune_scatter <- ggplot(df_immune_long, aes(x = Expr_Continuous, y = Expressi
     legend.position = "none"
   )
 
-p_combined <- (p_immune_box | p_immune_scatter) /
+row1 <- p_immune_box | plot_spacer() | p_immune_scatter
+row1 <- row1 + plot_layout(widths = c(1, 0.5, 1))
+
+p_combined <- (row1) /
   (p_immune_signature_box) +
   patchwork::free(p_immune_signature, side = "l") +
   plot_layout(
-    heights = c(1.2,1.2,1)
+    heights = c(1, 1, 1)
   ) +
   plot_annotation(
     tag_levels = "A"
@@ -551,6 +551,6 @@ save_plot(
   "_Figure_Drug_Immune.pdf", 
   plot = p_combined,
   width = 160,
-  height = 150,
+  height = 120,
   units = "mm"
 )

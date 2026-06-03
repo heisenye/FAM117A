@@ -42,33 +42,6 @@ df_tcga_mutation_raw <- read_tsv(
   show_col_types = FALSE
 )
 
-# df_tcga_mutation <- df_tcga_mutation_raw |>
-#   filter(
-#     gene %in% c("TP53", "EGFR", "KRAS")
-#   ) |>
-#   filter(
-#     effect != "synonymous_variant"
-#   ) |>
-#   mutate(
-#     Status = "Mut"
-#   ) |>
-#   distinct(
-#     sample, gene, Status
-#   ) |>
-#   pivot_wider(
-#     names_from = gene,
-#     values_from = Status,
-#     names_glue = "{gene}_Status",
-#     values_fill = "WT"
-#   ) |>
-#   mutate(
-#     across(
-#       all_of(target_genes_mut),
-#       \(x) factor(x, levels = c("WT", "Mut"))
-#     )
-#   )
-
-
 df_tcga_surv$OS.time <- round(df_tcga_surv$OS.time / 30.4375)
 
 df_tcga_meta <- df_tcga_meta_raw |>

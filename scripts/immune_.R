@@ -151,7 +151,7 @@ draw_score_scatter <- function(
   if (!is.null(cor_table)) {
     cor_row <- cor_table |>
       filter(Score == score_col) |>
-      slice(1)
+      dplyr::slice(1)
     
     x_range <- range(data$Gene, na.rm = TRUE)
     y_range <- range(data[[score_col]], na.rm = TRUE)
@@ -243,7 +243,7 @@ tcga_model_vars_purity <- c(
 tcga_res <- fit_cox_and_draw(
   df = df_tcga_cat_purity,
   vars = tcga_model_vars_purity,
-  cohort_name = "TCGA",
+  cohort_name = "TCGA-LUAD",
   uni_color = "#0072B2",
   multi_color = "#D55E00",
   multi_title = "Multivariate Cox (adjusted for Tumor Purity)"
@@ -275,8 +275,12 @@ p_stromal_score <- draw_score_scatter(
   use_fdr = FALSE
 )
 
-p_immune_ <- (p_purity | p_immune_score | p_stromal_score) / p_tcga_multi +
-  plot_layout(heights = c(1.2, 2)) +
+row1 <- p_purity | p_immune_score | p_stromal_score
+row2 <- plot_spacer() | p_tcga_multi | plot_spacer()
+row2 <- row2 + plot_layout(widths = c(0.15, 1, 0.15))
+
+p_immune_ <- (p_purity | p_immune_score | p_stromal_score) / (row2) +
+  plot_layout(heights = c(4, 7)) +
   plot_annotation(
     tag_levels = "A"
   ) &
@@ -288,6 +292,6 @@ save_plot(
   p_immune_,
   glue("figure_{target_gene}_immune_score.pdf"),
   width = 160,
-  height = 140,
+  height = 110,
   units = "mm"
 )

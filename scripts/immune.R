@@ -19,6 +19,29 @@ mat_tcga_expr <- readRDS(glue("{processed_data_dir}/tcga_luad_tumor_expr.rds"))
 mat_tcga_linear <- (2^mat_tcga_expr) - 1
 
 tme_cache_file <- glue("{processed_data_dir}/tme_cibersort.rds")
+tme_mcp_cache_file <- glue("{processed_data_dir}/tme_mcp.rds")
+
+fdr_signif <- function(p) {
+  case_when(
+    is.na(p) ~ "NA",
+    p < 0.001 ~ "***",
+    p < 0.01 ~ "**",
+    p < 0.05 ~ "*",
+    TRUE ~ "ns"
+  )
+}
+
+if (file.exists(tme_mcp_cache_file)) {
+  df_mcp <- readRDS(tme_mcp_cache_file)
+} else {
+  df_mcp <- deconvo_tme(
+    eset = mat_tcga_linear,
+    method = "mcpcounter",
+    arrays = FALSE,
+    perm = 1000
+  )
+  saveRDS(df_mcp, file = glue("{processed_data_dir}/tme_mcp.rds"))
+}
 
 if (file.exists(tme_cache_file)) {
   df_tme_cibersort <- readRDS(tme_cache_file)
@@ -121,15 +144,7 @@ df_immune <- df_tme_cibersort |>
     CellType = str_replace_all(CellType, "_", " ")
   )
 
-fdr_signif <- function(p) {
-  case_when(
-    is.na(p) ~ "NA",
-    p < 0.001 ~ "***",
-    p < 0.01 ~ "**",
-    p < 0.05 ~ "*",
-    TRUE ~ "ns"
-  )
-}
+
 
 df_wilcox_fdr <- df_immune |>
   group_by(CellType) |>

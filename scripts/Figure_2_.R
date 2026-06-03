@@ -283,37 +283,68 @@ p_tcga_multi <- tcga_res$p_multi
 p_geo_uni <- geo_res$p_uni
 p_geo_multi <- geo_res$p_multi
 
-p_tcga <- p_tcga_uni / p_tcga_multi +
+# p_tcga <- p_tcga_uni / p_tcga_multi +
+#   plot_annotation(
+#     tag_levels = "A"
+#   ) &
+#   theme(
+#     plot.tag = element_markdown(size = 9,  family = "Arial", face = "bold")
+#   )
+
+# p_geo <- p_geo_uni / p_geo_multi +
+#   plot_annotation(
+#     tag_levels = "A"
+#   ) &
+#   theme(
+#     plot.tag = element_markdown(size = 9,  family = "Arial", face = "bold")
+#   )
+row1 <- plot_spacer() |( p_tcga_uni / p_tcga_multi) | plot_spacer()
+row2 <- plot_spacer() | (p_geo_uni / p_geo_multi) | plot_spacer()
+
+row1 <- row1 + plot_layout(widths = c(0.15, 1, 0.15))
+row2 <- row2 + plot_layout(widths = c(0.15, 1, 0.15))
+
+p_combined_cox <- row1 / row2 +
   plot_annotation(
     tag_levels = "A"
-  ) &
+  ) + 
+  plot_layout(heights = c(10, 6.5)) &
   theme(
     plot.tag = element_markdown(size = 9,  family = "Arial", face = "bold")
   )
 
-p_geo <- p_geo_uni / p_geo_multi +
-  plot_annotation(
-    tag_levels = "A"
-  ) &
-  theme(
-    plot.tag = element_markdown(size = 9,  family = "Arial", face = "bold")
-  )
+# p_combined_cox <- (p_tcga_uni | p_tcga_multi) / (p_geo_uni | p_geo_multi) +
+#   plot_annotation(
+#     tag_levels = "A"
+#   ) + 
+#   plot_layout(heights = c(10, 6)) &
+#   theme(
+#     plot.tag = element_markdown(size = 9,  family = "Arial", face = "bold")
+#   )
 
 save_plot(
-  p_tcga,
-  "Figure_2A.pdf",
+  p_combined_cox,
+  "Figure_2C.pdf",
   width = 160,
-  height = 150,
+  height = 200,
   units = "mm"
 )
 
-save_plot(
-  p_geo,
-  "Figure_2B.pdf",
-  width = 160,
-  height = 100,
-  units = "mm"
-)
+# save_plot(
+#   p_tcga,
+#   "Figure_2A.pdf",
+#   width = 160,
+#   height = 105,
+#   units = "mm"
+# )
+
+# save_plot(
+#   p_geo,
+#   "Figure_2B.pdf",
+#   width = 160,
+#   height = 75,
+#   units = "mm"
+# )
 
 # ============================================================
 # 6. Clinical violin plots

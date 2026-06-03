@@ -20,10 +20,12 @@ mat_tcga_expr <- readRDS(glue("{processed_data_dir}/tcga_luad_tumor_expr.rds"))
 df_ic50 <- read_csv(glue("{processed_data_dir}/DrugPredictions.csv"), show_col_types = FALSE) |> dplyr::rename(sample = 1)
 
 df_taxol <- df_ic50 |>
-  dplyr::select(
-    sample,
-    Paclitaxel_1080
-  )
+  dplyr::select(sample, Paclitaxel_1080) |>
+  dplyr::filter(sample %in% colnames(mat_tcga_expr)) |>
+  dplyr::arrange(match(sample, colnames(mat_tcga_expr)))
+
+mat_tcga_expr <- mat_tcga_expr[, df_taxol$sample]
+
 
 df_tcga_expr <- mat_tcga_expr |>
   t() |>
@@ -122,7 +124,7 @@ df_gse_pac |>
   filter(
     str_detect(
       Description,
-      regex("MITOTIC|G2M|E2F|APOPTOSIS|P53|DNA_REPAIR|OXIDATIVE", ignore_case = TRUE)
+      regex("MITOTIC|G2M|E2F|APOPTOSIS|P53|DNA_REPAIR|MYC", ignore_case = TRUE)
     )
   ) |>
   dplyr::select(ID, Description, NES, pvalue, p.adjust)
@@ -139,10 +141,10 @@ pathways_interest <- c(
   "HALLMARK_E2F_TARGETS",
   "HALLMARK_G2M_CHECKPOINT",
   "HALLMARK_MITOTIC_SPINDLE",
+  "HALLMARK_MYC_TARGETS_V1",
   "HALLMARK_DNA_REPAIR",
   "HALLMARK_P53_PATHWAY",
-  "HALLMARK_APOPTOSIS",
-  "HALLMARK_OXIDATIVE_PHOSPHORYLATION"
+  "HALLMARK_APOPTOSIS"
 )
 
 pathways_interest <- intersect(pathways_interest, names(hallmark_list))
@@ -257,6 +259,7 @@ clean_pathway_name <- function(x) {
     str_replace_all("E2f", "E2F") |>
     str_replace_all("G2m", "G2/M") |>
     str_replace_all("Dna", "DNA") |>
+    str_replace_all("Myc", "MYC") |>
     str_replace_all("P53", "p53")
 }
 
@@ -264,10 +267,10 @@ pathway_order_clean <- c(
   "E2F Targets",
   "G2/M Checkpoint",
   "Mitotic Spindle",
+  "MYC Targets V1",
   "DNA Repair",
   "p53 Pathway",
-  "Apoptosis",
-  "Oxidative Phosphorylation"
+  "Apoptosis"
 )
 
 df_plot_pathway <- df_pathway_summary |>
@@ -497,13 +500,13 @@ p_combined <- (p_drug_box | p_drug_scatter) / patchwork::free( p_pathway_summary
   plot_annotation(
     tag_levels = "A"
   ) +
-  plot_layout(heights = c(1, 1.1)) &
+  plot_layout(heights = c(1, 1)) &
   theme(plot.tag = element_text(size = 9, family = "Arial", face = "bold"))
 
 save_plot(
   p_combined,
   glue("__Pathway_summary.pdf"),
   width = 160,
-  height = 110,
+  height = 100,
   units = "mm"
 )

@@ -19,41 +19,45 @@ df_geo_ready <- readRDS(glue("{processed_data_dir}/geo_luad_ready.rds"))
 cli_alert_success("Data loaded successfully. Total sample count: {.val {nrow(df_geo_ready)}}")
 
 
-# roc_tcga <- draw_model_timeROC(
-#   data = df_tcga_ready,
-#   model_list = list(
-#     Surv(OS.time, OS) ~ Age + Gender + Stage,
-#     Surv(OS.time, OS) ~ Age + Gender + Stage + FAM117A
-#   ),
-#   model_names = c(
-#     "Clinical",
-#     "Clinical + FAM117A"
-#   ),
-#   cfg = list(
-#     title = "TCGA-LUAD"
-#   )
-# )
+roc_tcga <- draw_model_timeROC(
+  data = df_tcga_ready,
+  model_list = list(
+    Surv(OS.time, OS) ~ FAM117A,
+    Surv(OS.time, OS) ~ Age + Gender + Stage,
+    Surv(OS.time, OS) ~ Age + Gender + Stage + FAM117A
+  ),
+  model_names = c(
+    "<i>FAM117A</i>",
+    "Clinical",
+    "Clinical + <i>FAM117A</i>"
+  ),
+  cfg = list(
+    title = "TCGA-LUAD"
+  )
+)
 
-# roc_geo <- draw_model_timeROC(
-#   data = df_geo_ready,
-#   model_list = list(
-#     Surv(OS.time, OS) ~ Age + Gender + Stage,
-#     Surv(OS.time, OS) ~ Age + Gender + Stage + FAM117A
-#   ),
-#   model_names = c(
-#     "Clinical",
-#     "Clinical + FAM117A"
-#   ),
-#   cfg = list(
-#     title = "GSE68465"
-#   )
-# )
+roc_geo <- draw_model_timeROC(
+  data = df_geo_ready,
+  model_list = list(
+    Surv(OS.time, OS) ~ FAM117A,
+    Surv(OS.time, OS) ~ Age + Gender + Stage,
+    Surv(OS.time, OS) ~ Age + Gender + Stage + FAM117A
+  ),
+  model_names = c(
+    "<i>FAM117A</i>",
+    "Clinical",
+    "Clinical + <i>FAM117A</i>"
+  ),
+  cfg = list(
+    title = "GSE68465"
+  )
+)
 
-# p_roc_tcga <- roc_tcga$plot
-# df_auc_tcga <- roc_tcga$auc
+p_roc_tcga <- roc_tcga$plot
+df_auc_tcga <- roc_tcga$auc
 
-# p_roc_geo <- roc_geo$plot
-# df_auc_geo <- roc_geo$auc
+p_roc_geo <- roc_geo$plot
+df_auc_geo <- roc_geo$auc
 
 
 p_tcga <- draw_km_plot(
@@ -119,6 +123,18 @@ save_plot(
 #     plot.tag = element_markdown(size = 9,  family = "Arial", face = "bold")
 #   )
 
+p_roc <- p_roc_tcga / p_roc_geo +
+  plot_annotation(tag_levels = "A") &
+  theme(
+    plot.tag = element_markdown(size = 9,  family = "Arial", face = "bold")
+  )
+save_plot(
+  p_roc, 
+  "_Figure_ROC.pdf", 
+  width = 160, 
+  height = 100,
+  units = "mm"
+)
 # save_plot(
 #   p_roc_tcga, 
 #   "_Figure_ROC_TCGA.pdf", 

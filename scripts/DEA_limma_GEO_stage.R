@@ -136,11 +136,11 @@ row1 <- p_limma_tcga | p_limma_geo
 row2 <- p_stage_tcga | p_stage_geo
 
 row3 <- plot_spacer() | p_cptac_icpc | plot_spacer()
-row3 <- row3 + plot_layout(widths = c(0.5, 1, 0.5))
+row3 <- row3 + plot_layout(widths = c(1.2, 1, 1.2))
 
 p_combined <- row1 / row2 / row3 +
   plot_layout(
-    heights = c(1, 1.05, 0.8)
+    heights = c(1.2, 1, 1)
   ) +
   plot_annotation(
     tag_levels = "A"
@@ -157,6 +157,6 @@ save_plot(
   p_combined,
   "Figure_22.pdf",
   width = 160,
-  height = 185,
+  height = 160,
   units = "mm"
 )
