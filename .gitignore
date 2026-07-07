@@ -1,8 +1,7 @@
 .idea/
 .vscode/
 
-data/
-output/
+
 
 renv/library/
 renv/python/
@@ -11,5 +10,5 @@ renv/staging/
 .RData
 .Ruserdata
 
-final/
+
 
